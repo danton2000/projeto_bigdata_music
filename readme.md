@@ -1,83 +1,37 @@
+# Projeto Big Data Music
 
-# Definição do Projeto
+Projeto acadêmico de engenharia de dados no Databricks para analisar um dataset de músicas clássicas (ClassicHit) e enriquecer os dados com a API do Spotify.
 
-## Analisar o arquivo ClassicHit
+## Problema
+O dataset original traz atributos musicais e popularidade histórica, mas não tem metadados atuais de álbum, capa, gêneros oficiais e popularidade atual no Spotify. O objetivo foi construir um pipeline em camadas que une as duas fontes e prepara dados para consumo analítico.
 
-## Utilizar API Spotify
+## Arquitetura
+Arquitetura medalhão no Databricks:
 
-"O que o Spotify for Developers oferece:
+- **Bronze:** ingestão bruta do arquivo ClassicHit e das respostas da API do Spotify.
+  - `Carga Bronze - Arquivo.ipynb`
+  - `Carga Bronze - API Spotify.ipynb`
+  - `Analise Dataset - Bronze ...ipynb`
+- **Silver:** limpeza, seleção de colunas e enriquecimento por faixa/artista, cruzando o dataset com metadados do Spotify (álbum, capa, popularidade, gêneros e seguidores do artista quando disponíveis).
+  - `Carga Silver - Arquivo.ipynb`
+  - `Carga Silver - API Spotify.ipynb`
+  - `Analise Dataset - Silver ...ipynb`
+- **Gold:** tabela unificada para consumo e dashboard.
+  - `Carga Gold.ipynb`
+  - `Dashboards.lvdash.json`
+- **Monitoria:** `Monitoria Jobs - Databricks.ipynb` acompanha a execução dos jobs.
 
-A API do Spotify permite acessar dados como:
+## Stack
+Databricks, PySpark, Delta Lake, API do Spotify, notebooks e dashboard Databricks.
 
-Informações sobre músicas (nome, artista, álbum, popularidade no Spotify)
+## Como rodar
+1. Importe os notebooks para um workspace Databricks.
+2. Configure as credenciais da API do Spotify como segredos/variáveis do workspace, nunca no código.
+3. Execute as cargas Bronze, depois Silver e por fim Gold, nessa ordem.
+4. Abra `Dashboards.lvdash.json` no Databricks para visualizar a camada de consumo.
 
-Playlists (inclusive editoriais, como "Top 50 Global", etc.)
+## Aprendizados
+Ingestão de arquivo e API, modelagem em camadas Bronze/Silver/Gold, enriquecimento por chave natural (faixa/artista e `track_id`), preparação de camada Gold para dashboard e monitoria de jobs.
 
-Dados do usuário (com permissão)
-
-Álbuns e discografias
-
-Popularidade de uma faixa (um número de 0 a 100, mas não é o ranking da Billboard)
-
-Charts do próprio Spotify (por exemplo, “Top 50” de um país), mas não históricos detalhados"
-
-🔗 O que dá pra fazer com a API do Spotify
-
-Buscar metadados: confirmar informações de música, artista, álbum, capa da música.
-
-Popularidade em tempo real: atualizar a coluna Popularity com dados atuais.
-
-Informações extras: seguidores do artista, gênero oficial do Spotify, playlists em que a música aparece.
-
-Áudio features: já tem na sua base (danceability, energy, etc.), mas você poderia validar/atualizar direto do Spotify.
-
-Recomendações: sugerir músicas/artistas semelhantes.
-
-🛠️ Como integrar com sua base
-
-Conferir se o nome da faixa e artista batem.
-
-Você tem Track e Artist.
-
-Usar esses campos para buscar no endpoint /search da API do Spotify.
-
-Pegar o track_id do Spotify.
-
-Serve como chave única para cruzar dados.
-
-Enriquecer seu dataset com:
-
-Album (nome e ano exato)
-
-Album cover (link da imagem, dá para mostrar no dashboard)
-
-Artist followers (métrica de popularidade do artista)
-
-Spotify Popularity (valor atualizado)
-
-Genres oficiais do artista
-
-Salvar uma tabela unificada: sua base original + dados vindos do Spotify.
-
-📊 No Dashboard, isso daria:
-
-Mostrar capas dos álbuns junto das músicas.
-
-Ver popularidade atualizada no Spotify.
-
-Comparar popularidade histórica (sua base) x popularidade atual.
-
-Ranking de artistas mais seguidos.
-
-Quais gêneros e artistas estão em alta hoje.
-
-### Arquitetura medalhão do Databricks
-
-- Catalog
-  - Bronze (Dados brutos)
-  - Prata (Dados tratados)
-    - vão ser duas bases
-      - arquivo da camanda broze somente com colunas("track","artist","year","Genre","Duration","Danceability","Popularity","Speechiness")
-      - base com as informações do Spotiy (ou Deezer, ou ainda Discogs), como nome do album, popularidade no Spotify, capa do album (URL).
-  - Gold (Dados para o consumo)
-
+## Observação
+Este repositório registra o projeto acadêmico; resultados quantitativos finais não são afirmados aqui para não inventar métricas que não estão documentadas nos notebooks.
